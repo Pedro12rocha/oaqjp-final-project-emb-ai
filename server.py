@@ -1,21 +1,26 @@
-"""Flask server for the EmotionDetection application."""
+"""Flask web server for the EmotionDetection application.
+
+Static analysis: python3 -m pylint server.py
+"""
 
 from flask import Flask, render_template, request
+
 from EmotionDetection import emotion_detector
 
 app = Flask(__name__)
+INVALID_TEXT = "Invalid text! Please try again!"
 
 
 @app.route("/emotionDetector")
 def detect_emotion():
-    """Analyze the input text and format the result for the web page."""
+    """Analyze the input and return the formatted emotion scores."""
     text_to_analyze = request.args.get("textToAnalyze", "")
     if not text_to_analyze.strip():
-        return "Invalid text! Please try again!"
+        return INVALID_TEXT
 
     result = emotion_detector(text_to_analyze)
     if result["dominant_emotion"] is None:
-        return "Invalid text! Please try again!"
+        return INVALID_TEXT
 
     return (
         "For the given statement, the system response is "
