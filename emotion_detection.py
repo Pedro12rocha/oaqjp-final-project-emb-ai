@@ -4,7 +4,7 @@ import requests
 
 
 def emotion_detector(text_to_analyze):
-    """Send text to Watson NLP and return the raw emotion response."""
+    """Return emotion scores and the dominant emotion."""
     url = (
         "https://sn-watson-emotion.labs.skills.network/v1/"
         "watson.runtime.nlp.v1/NlpService/EmotionPredict"
@@ -17,5 +17,13 @@ def emotion_detector(text_to_analyze):
     response = requests.post(
         url, json=payload, headers=headers, timeout=30
     )
+    response.raise_for_status()
 
-    return response.text
+    prediction = response.json()["emotionPredictions"][0]["emotion"]
+    scores = {
+        name: prediction[name]
+        for name in ("anger", "disgust", "fear", "joy", "sadness")
+    }
+    scores["dominant_emotion"] = max(scores, key=scores.get)
+
+    return scores
